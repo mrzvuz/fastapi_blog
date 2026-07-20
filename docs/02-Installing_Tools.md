@@ -60,9 +60,13 @@ For modern backend development:
 uv add \
 fastapi \
 uvicorn \
+jinja2 \
+python-multipart \
 pydantic \
+pydantic-settings \
 python-dotenv \
-httpx
+httpx \
+email-validator
 ```
 
 ---
@@ -71,11 +75,96 @@ httpx
 
 | Package | Purpose |
 |----------|---------|
-| FastAPI | API framework |
-| Uvicorn | ASGI web server |
-| Pydantic | Data validation |
-| python-dotenv | Loads .env files |
-| HTTPX | Modern HTTP client |
+| FastAPI | Modern, high-performance Python web framework for building APIs and web applications. |
+| Uvicorn | ASGI server used to run FastAPI applications. |
+| Jinja2 | Server-side HTML template engine used to render dynamic web pages. |
+| python-multipart | Parses HTML form data and enables file uploads (`multipart/form-data`). Required for forms and file uploads in FastAPI. |
+| Pydantic | Data validation, parsing, and serialization using Python type hints. |
+| Pydantic Settings | Loads application configuration from environment variables and `.env` files. |
+| python-dotenv | Reads environment variables from a `.env` file during local development. |
+| HTTPX | Modern synchronous and asynchronous HTTP client for calling external APIs. |
+| email-validator | Validates email addresses. Used by Pydantic's `EmailStr` type. |
+
+---
+
+## Why Jinja2?
+
+Jinja2 is FastAPI's recommended template engine for server-side rendered HTML.
+
+Typical usage:
+
+```python
+from fastapi.templating import Jinja2Templates
+
+templates = Jinja2Templates(directory="templates")
+```
+
+It allows you to:
+
+- Render HTML pages
+- Pass variables from Python to HTML
+- Use loops and conditionals inside templates
+- Create reusable layouts
+- Build traditional web applications alongside REST APIs
+
+Example:
+
+```python
+return templates.TemplateResponse(
+    "index.html",
+    {
+        "request": request,
+        "posts": posts,
+    },
+)
+```
+
+---
+
+## Why python-multipart?
+
+FastAPI requires `python-multipart` whenever your application accepts:
+
+- HTML forms
+- Login forms
+- Registration forms
+- File uploads
+- Image uploads
+
+Without it, you'll receive an error similar to:
+
+```
+RuntimeError:
+Form data requires "python-multipart" to be installed.
+```
+
+Example:
+
+```python
+from fastapi import UploadFile, File
+
+
+async def upload_image(image: UploadFile = File(...)): ...
+```
+
+---
+
+## Why email-validator?
+
+Pydantic uses this package whenever you use:
+
+```python
+from pydantic import EmailStr
+```
+
+Example:
+
+```python
+class UserCreate(BaseModel):
+    email: EmailStr
+```
+
+Without installing `email-validator`, Pydantic cannot validate email addresses.
 
 ---
 
@@ -315,10 +404,13 @@ For a new project, you can bootstrap an excellent FDE development environment wi
 uv add \
 fastapi \
 uvicorn \
+jinja2 \
+python-multipart \
 pydantic \
 pydantic-settings \
 python-dotenv \
 httpx \
+email-validator \
 openai \
 anthropic \
 langchain \
@@ -342,18 +434,4 @@ passlib[bcrypt] \
 typer \
 tenacity \
 python-dateutil
-```
-
-Development tools:
-
-```bash
-uv add --dev \
-pytest \
-pytest-asyncio \
-pytest-cov \
-ruff \
-black \
-mypy \
-pre-commit \
-ipython
 ```
