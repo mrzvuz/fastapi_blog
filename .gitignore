@@ -96,6 +96,3 @@ target/
 
 # Mypy cache
 .mypy_cache/
-
-# Virtual environment
-.venv/
